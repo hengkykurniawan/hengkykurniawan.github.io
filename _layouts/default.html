@@ -1,0 +1,31 @@
+<!DOCTYPE HTML>
+<!-- Layout based on Miniport by HTML5 UP (html5up.net | @ajlkn), CCA 3.0 license. -->
+<html>
+	<head>
+		<title>{% if page.title %}{{ page.title | escape }} &middot; {% endif %}{{ site.title | escape }}</title>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		{%- seo -%}
+		<link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}" />
+		{%- feed_meta -%}
+		{%- include custom-head.html -%}
+	</head>
+	<body>
+		<article class="wrapper style1">
+			<div class="container">
+				<nav style="margin-bottom: 2em;">
+					<a href="{{ '/' | relative_url }}" class="button small">&larr; Home</a>
+					<a href="{{ '/blog' | relative_url }}" class="button small">Blog</a>
+				</nav>
+
+				{{ content }}
+
+				<hr />
+				<ul id="copyright" style="list-style: none; padding: 0; font-size: 0.8em;">
+					<li>&copy; {{ site.title | escape }}. All rights reserved.</li>
+					<li>Design: <a href="http://html5up.net">HTML5 UP</a></li>
+				</ul>
+			</div>
+		</article>
+	</body>
+</html>

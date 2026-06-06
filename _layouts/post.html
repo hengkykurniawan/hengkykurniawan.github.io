@@ -1,0 +1,11 @@
+---
+layout: default
+---
+<article class="post">
+	<header>
+		<h1>{{ page.title | escape }}</h1>
+		<p class="post-meta"><em>{{ page.date | date: "%B %-d, %Y" }}</em></p>
+	</header>
+
+	{{ content }}
+</article>
