@@ -20,6 +20,8 @@
 					<li><a href="#top">Top</a></li>
 					<li><a href="#work">About</a></li>
 					<li><a href="#portfolio">Interests</a></li>
+					<li><a href="research">Research</a></li>
+					<li><a href="material">Material</a></li>
 					<li><a href="blog">Blog</a></li>
 					<li><a href="#contact">Contact</a></li>
 				</ul>
@@ -147,14 +149,20 @@
 					</header>
 					<div class="row">
 						<div class="col-12">
-							<!-- This form is static. To make it work, set the action to a service such as https://formspree.io -->
-							<form method="post" action="#">
+							<!--
+								This form posts to Formspree. To activate it:
+								1. Create a free form at https://formspree.io (sign up with hengkykur@yahoo.com).
+								2. Replace YOUR_FORM_ID below with the ID Formspree gives you
+								   (the action becomes e.g. https://formspree.io/f/abcdwxyz).
+								Until then the form will not deliver messages.
+							-->
+							<form method="post" action="https://formspree.io/f/YOUR_FORM_ID">
 								<div class="row">
 									<div class="col-6 col-12-small">
-										<input type="text" name="name" id="name" placeholder="Name" />
+										<input type="text" name="name" id="name" placeholder="Name" required />
 									</div>
 									<div class="col-6 col-12-small">
-										<input type="email" name="email" id="email" placeholder="Email" />
+										<input type="email" name="email" id="email" placeholder="Email" required />
 									</div>
 									<div class="col-12">
 										<input type="text" name="subject" id="subject" placeholder="Subject" />
