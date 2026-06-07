@@ -1,0 +1,18 @@
+/* --- Custom overrides layered on top of Miniport (HTML5 UP) --- */
+
+/* Miniport's reset sets line-height:1 on headings, which makes large or
+   wrapped headings (like the hero name) overlap. Give them room. */
+h1, h2, h3, h4, h5, h6 {
+	line-height: 1.15;
+}
+
+/* The home hero name can wrap to two lines — keep the lines from colliding. */
+#top h1 {
+	line-height: 1.15em;
+}
+
+/* Content pages (blog, research, material, posts) read better left-aligned.
+   Miniport centers all .wrapper text by default. */
+body.content-page .wrapper {
+	text-align: left;
+}
