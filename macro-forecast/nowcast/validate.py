@@ -21,3 +21,15 @@ assert np.allclose(p['mae'],np.mean(abs(errors),axis=0))
 assert np.isclose(d['base']+sum(d['contributions']),p['values'][0])
 assert all(r['low']<=r['values'][0]<=r['high'] for r in d['forecasts'])
 print('Passed future-value perturbation, forecast aggregation, attribution and metric checks')
+assert len(d['models'])==len(set(d['models']))==12
+for p in d['forecasts']:
+    assert len(p['radii'])==len(p['values'])==12
+    assert np.isclose(p['values'][11],np.mean(p['values'][5:11]))
+for report in d['annual']:
+    for paths in (np.array(report['paths']),np.array(report['tests']).T):
+        assert len(paths)==12 and np.isfinite(paths).all()
+        assert np.allclose(paths[0],paths[1:5].mean(axis=0))
+        assert np.allclose(paths[11],paths[5:11].mean(axis=0))
+assert np.isclose(d['forecasts'][0]['values'][7],np.mean(y[-3:]))
+assert np.isclose(d['annual'][0]['paths'][7][0],np.mean(growth(ANNUAL[0],1)[-3:]))
+print('Passed shared model and period length checks')
