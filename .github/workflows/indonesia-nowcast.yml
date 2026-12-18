@@ -1,0 +1,38 @@
+name: Refresh Indonesia quarterly GDP
+on:
+  schedule:
+    - cron: '21 6 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - 'macro-forecast/nowcast/engine.py'
+      - '.github/workflows/indonesia-nowcast.yml'
+    branches: [main]
+permissions:
+  contents: write
+concurrency: indonesia-gdp-refresh
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 scikit-learn==1.8.0
+      - name: Fetch and recompute
+        working-directory: macro-forecast/nowcast
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          python engine.py
+          git add quarter.json
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Update Indonesian GDP nowcast and source vintage"
+            git push origin HEAD:main
+          fi
