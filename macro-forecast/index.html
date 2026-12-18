@@ -11,7 +11,7 @@
 <div id=qstatus role=status>Loading quarterly data…</div>
 <div id=qbody hidden>
 <article><div class=row id=qtop></div>
-<div id=qchart></div><div class=legend><span><i></i>Observed</span><span><i class=dash></i>Ensemble</span></div>
+<label>Forecast model<select id=qmodel></select></label><div id=qchart></div><div class=legend><span><i></i>Observed</span><span><i class=dash></i><span id=qname></span></span></div>
 <small>Shading shows a historical error range. The first estimate covers the next unpublished quarter. Four subsequent quarters are projections. Select any point for its value.</small>
 <div class=scroll id=qpath></div>
 <div class=tools><button id=qdownload>↓ Forecasts CSV</button><button id=qerrors>↓ Backtest CSV</button><a href="nowcast/engine.py">Python model ↗</a><a id=qraw>Data snapshot ↗</a></div>
@@ -19,32 +19,32 @@
 <article><div class=row><h2>Model comparison</h2><select aria-label="Comparison quarter" id=qselect></select></div>
 <p id=qtest></p><div class=scroll id=qranks></div><small id=qvs></small>
 </article>
-<article><h2>What changed as data arrived?</h2><p id=qimpact></p><div class=scroll id=qinput></div>
+<article><h2>Monthly ensemble · Indicator effects</h2><p id=qimpact></p><div class=scroll id=qinput></div>
 <small>Each row restores one series in the order shown, starting with the previous quarter’s information. The differences depend on that order and describe model sensitivity, not causal effects. Missing months contribute no new observations. The leading index and imports are seasonally adjusted.</small>
 </article>
-<article><h2>Published estimates</h2><p>Each row records a changed ensemble estimate since tracking began. A new GDP observation moves the target forward.</p><div class=scroll id=qlog></div></article>
+<article><h2>Monthly ensemble · Revision history</h2><p>Each row records a changed ensemble estimate since tracking began. A new GDP observation moves the target forward.</p><div class=scroll id=qlog></div></article>
 <article><h2>Research notes</h2>
 <p>Quarterly real GDP comes from the <a href="https://fred.stlouisfed.org/data/NGDPRNSAXDCIDQ">IMF via FRED</a>. Non-seasonally adjusted levels begin in 2008 Q1. Growth is 100 × (GDP / GDP four quarters earlier − 1). The six monthly series also enter as year-over-year changes. All source levels and individual test predictions are in the data snapshot.</p>
-<details open><summary>Four models and a persistence benchmark</summary>
+<details open><summary>Two ensembles and ten individual models</summary>
 <p><b>Dynamic factor.</b> A principal component estimates the common signal and loadings. A one-state AR(1) Kalman filter processes available monthly readings. Quarterly averages and lagged growth enter a ridge regression.</p>
 <p><b>U-MIDAS.</b> Separate coefficients for each of the three monthly positions per indicator, plus lagged GDP. A ridge penalty of 24 limits overfitting.</p>
 <p><b>Bayesian VAR.</b> One lag of the joint state combines previous GDP growth and quarterly averages of the monthly indicators. The posterior mean uses a zero-centred Gaussian coefficient prior conditional on covariance, equivalent to ridge with penalty 8. Forecasts iterate this joint state.</p>
-<p><b>Random forest.</b> 80 trees use the U-MIDAS inputs, with at least four observations per leaf. All models except the VAR fit each horizon directly. The ensemble averages the four forecasts. Persistence repeats the last observed growth rate and is excluded from the average.</p></details>
-<details><summary>How to interpret accuracy and uncertainty</summary><p>Expanding-window tests begin with 36 GDP growth observations. At each origin we re-estimate the models using GDP through the preceding quarter and the same pattern of monthly availability as the current snapshot. The filter skips missing values. Other models carry the latest transformed reading forward. Historical training quarters inside each window use completed data.</p><p>These are simulations using revised data. They cannot reconstruct historical publication delays or data revisions. The shaded range adds and subtracts the empirical 80th percentile of absolute ensemble errors at each horizon. Coverage is approximate and sensitive to pandemic outliers. RMSE and MAE are measured in percentage points.</p></details>
+<p><b>Random forest.</b> 80 trees use the U-MIDAS inputs, with at least four observations per leaf. The monthly ensemble averages these four models. The Bayesian VAR iterates its state and the other three fit each horizon directly.</p><p><b>Baseline ensemble.</b> This averages random walk (persistence), historical mean, three-period moving average, AR(1), simple exponential smoothing and ridge VAR(1). The latter uses lagged quarterly GDP growth and completed quarterly averages of the monthly indicators. See <a href="#methods">Methods</a> for details.</p></details>
+<details><summary>How to interpret accuracy and uncertainty</summary><p>Expanding-window tests begin with 36 GDP growth observations. At each origin we re-estimate the models using GDP through the preceding quarter and the same pattern of monthly availability as the current snapshot. The filter skips missing values. Other models carry the latest transformed reading forward. Historical training quarters inside each window use completed data.</p><p>These are simulations using revised data. They cannot reconstruct historical publication delays or data revisions. The shaded range adds and subtracts the empirical 80th percentile of absolute errors for the selected model at each horizon. Coverage is approximate and sensitive to pandemic outliers. RMSE and MAE are measured in percentage points.</p></details>
 <details><summary>Timing and limitations</summary><p>The <a href="https://github.com/hengkykurniawan/hengkykurniawan.github.io/actions/workflows/indonesia-nowcast.yml">scheduled workflow</a> checks FRED daily at 06:21 UTC. FRED publication can lag BPS. Only monthly readings within or before the target quarter enter the estimate. The monthly panel does not include daily data, explicit holiday adjustments or fiscal releases. These independent estimates carry no institutional endorsement.</p></details>
 </article></div></section>
 <section id=forecast hidden><h1>Annual forecasts</h1><p>Explore annual projections for Indonesia and compare how each model performed in past years.</p>
-<div class=tools id=tabs><button>Real GDP growth</button><button>CPI inflation</button><button>IDR per USD</button><button class=download id=csv>↓ Download CSV</button></div>
+<small id=astatus>Loading models…</small><div id=abody hidden><div class=tools id=tabs><button>Real GDP growth</button><button>CPI inflation</button><button>IDR per USD</button><button class=download id=csv>↓ Download CSV</button></div>
 <article><div class=row><div><div id=lastLabel class=tag></div><strong id=last></strong></div><div><div id=nextLabel class="tag pred"></div><strong id=next class=pred></strong></div><label>Forecast model<select id=model></select></label><label>Horizon<select id=horizon><option value=1>1 year</option><option value=2>2 years</option><option value=3 selected>3 years</option></select></label></div>
 <div id=plot></div><div class=legend><span><i></i>Observed</span><span><i class=dash></i>Model forecast</span></div><div id=readout aria-live=polite></div><small id=note></small>
 <details><summary>View annual values</summary><div id=values></div></details></article>
-<article><div class=row><h2>One-year forecast accuracy</h2><a href="#methods">How it works ↗</a></div><p id=units></p><div class=scroll><table><thead><tr><th>Model</th><th>2026 forecast</th><th>RMSE</th><th>MAE</th></tr></thead><tbody id=scores></tbody></table></div><small>Choose a model to update the chart. Ranked by root mean squared error. Eight test years include the pandemic shock, so small differences are weak evidence of superiority.</small></article></section>
-<section id=methods hidden><h1>Forecasting methods</h1><p>Explore the assumptions, inputs and limitations of each approach. “Runnable” marks annual models. The <a href="#quarterly">quarterly lab</a> also estimates a dynamic factor model, U-MIDAS, a Bayesian VAR and a random forest.</p>
-<article><h2>How the annual comparison works</h2><p>Start with 2009–2017. Fit each model, forecast 2018, then add one observation and repeat through 2025. All models see the same annual history. This simulation uses revised data and assumes each previous year is available in full. It cannot reproduce historical release delays or revisions.</p>
-<p>RMSE is the square root of the mean squared error. MAE averages absolute errors. Both use the target’s units. Historical scores cover one step only. Longer projections recursively use the fitted models with no new observations.</p>
+<article><div class=row><h2>One-year forecast accuracy</h2><a href="#methods">How it works ↗</a></div><p id=units></p><div class=scroll><table><thead><tr><th>Model</th><th>2026 forecast</th><th>RMSE</th><th>MAE</th></tr></thead><tbody id=scores></tbody></table></div><small>Choose a model to update the chart. Ranked by root mean squared error. Eight test years include the pandemic shock, so small differences are weak evidence of superiority.</small></article></div></section>
+<section id=methods hidden><h1>Forecasting methods</h1><p>Explore the assumptions, inputs and limitations of each approach. All 12 runnable choices are available at both frequencies. Selecting a model carries it across views.</p>
+<article><h2>How the annual comparison works</h2><p>Start with 2009–2017. Fit each model, forecast 2018, then add one observation and repeat through 2025. The monthly ensemble averages the dynamic factor, U-MIDAS, Bayesian VAR and random forest projections. These use the same six monthly indicators as quarterly GDP, in blocks of 12 months per year and three per quarter. Tests simulate the current pattern of missing months using revised data. The baseline ensemble uses only completed periods. The first annual estimate can therefore include current-year information for the monthly models. The annual targets are fitted directly, so annual GDP growth can differ from growth calculated from the quarterly projections.</p>
+<p>RMSE is the square root of the mean squared error. MAE averages absolute errors. Both use the target’s units. Annual scores cover one step only. With just 17 annual observations and eight test years, results for high-dimensional models are exploratory.</p>
 <details><summary>Further validation for larger samples</summary><p>Compare rolling windows with expanding samples. For real-time nowcasts, archive each release vintage and reconstruct publication calendars. Control for Ramadan, Eid and seasonal effects at monthly or quarterly frequency. Keep annual growth, quarterly year-on-year growth and seasonally adjusted quarter-on-quarter growth separate.</p><p>Use Diebold–Mariano for loss differences with appropriate dependence corrections, or Clark–West for suitable nested forecasts. Eight errors are too few here for reliable inference. For predictive distributions, evaluate interval coverage, log predictive scores and continuous ranked probability scores (CRPS).</p></details></article>
 <div class=tools><input id=query placeholder="Search methods" aria-label="Search methods"><select id=family aria-label="Filter methods"><option>All families</option></select><small id=count></small></div><div id=catalog></div></section>
-<section id=sources hidden><h1>Data sources</h1><p>For quarterly GDP, see the <a href="#quarterly">monthly inputs and source links</a>. Annual snapshot collected 18 December 2026. Forecasts are independent research estimates. Annual series are a fixed snapshot. Quarterly inputs are checked separately.</p><h2>Series used in the forecasts</h2><div id=used></div><h2>Additional official datasets</h2><p>These resources support further research and are excluded from the fitted models.</p><div id=extra></div></section>
+<section id=sources hidden><h1>Data sources</h1><p>For quarterly GDP, see the <a href="#quarterly">monthly inputs and source links</a>. Annual snapshot collected 18 December 2026. Forecasts are independent research estimates. Annual series are a fixed snapshot. Monthly inputs are checked daily for both views.</p><h2>Series used in the forecasts</h2><div id=used></div><h2>Additional official datasets</h2><p>These resources support further research and are excluded from the fitted models.</p><div id=extra></div></section>
 </main><footer class=row><span>Hengky Kurniawan · Indonesia Macro Forecast Lab</span><a href="https://github.com/hengkykurniawan/hengkykurniawan.github.io/tree/main/macro-forecast">GitHub source ↗</a></footer>
 <script>
 const raw=[[6162847000,6452609800,6864133100,7287635300,7727083400,8156497800,8564866600,8982517100,9434613400,9912928100,10425851900,10949155400,10722999300,11120059700,11710223200,12301452600,12920532400,13580524700],[10.2266663272482,4.38641311792073,5.13420639015885,5.35604849112582,4.2795142691943,6.41249457900391,6.39492882396559,6.36312061196646,3.52580452815451,3.80879857691948,3.19834755924996,3.0305846094166,1.91983527270792,1.56007882983334,4.20946463714784,3.66938654859761,2.18151273615188,1.91333443295079],[9663.87430006588,10376.8337489805,9078.02653475751,8760.84724025974,9355.07934939457,10449.9623008031,11866.3438531276,13386.0590164063,13307.6182006399,13381.4794960474,14232.8800552105,14150.2846194868,14593.0902887571,14307.8167043102,14845.7115824393,15236.9901703369,15852.0650079992,16474.146407397]];
@@ -61,30 +61,31 @@ $('extra').innerHTML=[
 ['World Bank · Commodity Markets','https://www.worldbank.org/en/research/commodity-markets','Pink Sheet prices for coal, palm oil and oil. Align monthly averages to trade and inflation release dates.'],
 ['IMF · World Economic Outlook','https://data.imf.org/en/datasets/IMF.RES:WEO','Compare forecasts across countries and publication vintages. Separate IMF estimates and projections from observed outcomes.']
 ].map(([n,u,d])=>`<article><a href="${u}">${n} ↗</a><p>${d}</p></article>`).join('');
-const methods=`Equal-weight ensemble|Runnable|Average all six individual paths at each horizon. Equal weights avoid estimating weights from eight errors. Correlated errors can still dominate.
+const methods=`Monthly ensemble|Runnable|Average the dynamic factor, U-MIDAS, Bayesian VAR and random forest paths with equal weights.
+Baseline ensemble|Runnable|Average the six baseline paths at each horizon. Equal weights avoid estimating weights from eight errors. Correlated errors can still dominate.
 Random walk|Runnable|Repeat the last value. A persistence benchmark for exchange rates that ignores mean reversion.
 Historical mean|Runnable|Use the full estimation sample average at every horizon. Structural shifts can make older observations misleading.
-Three-year moving average|Runnable|Average the three most recent values and roll forward using predictions. Abrupt changes enter with a delay.
+Three-period moving average|Runnable|Average the three most recent values and roll forward using predictions. Abrupt changes enter with a delay.
 AR(1)|Runnable|Regress the target on a constant and its first lag by least squares. Iterate the fitted equation. A large shock can strongly affect the slope.
 Simple exponential smoothing|Runnable|Start at the first observation. Give each new value 40% weight and the previous smoothed level 60%. The final level is the flat forecast.
-VAR(1) with ridge penalty|Runnable|Standardise all three series within each training window. Fit a joint one-lag system with unpenalised intercepts and a fixed penalty of 2 on squared slopes. Iterate jointly and reverse scaling. Shrinkage trades bias for stability.
+Ridge VAR(1)|Runnable|Use annual GDP growth, CPI inflation and IDR per USD for annual forecasts. For quarterly forecasts use GDP growth and six aggregated indicators. Standardise each series within each training window. Fit a joint one-lag system with unpenalised intercepts and a fixed penalty of 2 on squared slopes. Iterate jointly and reverse scaling. Shrinkage trades bias for stability.
 ARIMA and SARIMA|Time series|Use autoregressive and moving-average terms after differencing where necessary. SARIMA adds seasonal lags for monthly or quarterly data. Check residual autocorrelation and avoid excess differencing.
 ARDL|Time series|Relate imports to their own lags and distributed lags of domestic demand and relative prices. Check integration orders before bounds testing.
 ECM|Time series|Model short-run changes in consumption with adjustment toward a cointegrating income relationship. Test for stability in the long-run relation.
 VAR|Multivariate|Fit an unrestricted system of lagged indicators. Forecast jointly without structural identification. Parameters grow rapidly with dimension.
-Bayesian VAR (BVAR)|Multivariate|Shrink lag coefficients using priors such as Minnesota priors. Draw posterior predictive paths for output, rates and prices. Check sensitivity to prior tightness.
+Bayesian VAR|Runnable|Shrink lag coefficients using priors such as Minnesota priors. The lab uses a posterior mean with a Gaussian prior and a penalty of 8. Check sensitivity to prior tightness.
 Structural VAR (SVAR)|Multivariate|Identify policy shocks with timing assumptions, sign restrictions or instruments. Impulse responses depend on credible identification.
 VECM|Multivariate|Model differences with reduced-rank long-run terms for cointegrated levels. Select lag length and cointegration rank before projecting.
-Dynamic factor model (DFM)|Nowcasting|Extract common latent activity from many indicators, then model factor dynamics. A state-space implementation can use staggered releases. Needs a wider panel.
+Dynamic factor|Runnable|Extract common latent activity from many indicators, then model factor dynamics. A state-space implementation can use staggered releases. This lab estimates one factor with a Kalman filter.
 Diffusion indexes and PCA|Nowcasting|Standardise a broad panel and regress growth on leading principal components. Re-estimate loadings within each training window to prevent leakage.
-MIDAS and U-MIDAS|Nowcasting|Predict quarterly GDP from monthly trade or daily market data. MIDAS constrains lag weights with a function. U-MIDAS estimates separate coefficients, requiring more observations.
+U-MIDAS|Runnable|Predict quarterly GDP from monthly trade or daily market data. MIDAS constrains lag weights with a function. This lab fits separate monthly coefficients with ridge penalty 24.
 State-space and Kalman filter|Nowcasting|Specify measurement and transition equations for a latent trend or gap. Update filtered states as releases arrive. Full-sample smoothed states would leak future observations.
 DSGE|Policy|Model households, firms and policy rules under expectations and shocks. Estimate or calibrate parameters before simulating policy paths. Results depend on structural assumptions.
 Semi-structural models|Policy|Link an output gap, inflation, exchange rates and a policy rule. Useful for conditional scenarios. Latent gaps and expectations are uncertain.
 Phillips curve|Policy|Predict inflation from expectations, slack and supply shocks. Check whether exchange-rate pass-through and slack coefficients change over time.
 Large-scale macroeconometric models|Policy|Combine estimated consumption, investment, fiscal and trade equations with national accounting identities. Specify external demand and policy assumptions consistently.
 Fiscal microsimulation|Policy|Apply tax and benefit rules to weighted household or firm records. Aggregate projected liabilities to estimate revenue under alternative policies. Allow for behavioural responses.
-Random forest|Machine learning|Average decision trees on lagged features. Use chronological validation. Trees struggle to extrapolate beyond training outcomes.
+Random forest|Runnable|Average decision trees on lagged features. Use chronological validation. Trees struggle to extrapolate beyond training outcomes.
 XGBoost|Machine learning|Sequentially fit regularised trees to reduce prediction loss. Tune depth and stopping time inside training data. Short annual histories can overfit.
 Neural networks and LSTM|Machine learning|Learn nonlinear mappings or recurrent sequence dynamics from standardised windows. LSTM gates retain information across time. Require substantially more data and validation.
 Quantile regression|Risk|Minimise asymmetric absolute loss at chosen quantiles for inflation or growth risks. Check quantile crossing and empirical coverage.
@@ -95,18 +96,14 @@ Performance-weighted combinations|Ensembles|Weight forecasts by prior validation
 for(let f of new Set(methods.map(m=>m[1])))$('family').add(new Option(f,f));
 function filter(){let list=methods.filter(m=>(!$('family').selectedIndex||m[1]==$('family').value)&&m.join(' ').toLowerCase().includes($('query').value.toLowerCase()));$('count').textContent=list.length+' entries';$('catalog').innerHTML=list.map(([n,f,d])=>`<details><summary>${n}<span>${f}</span></summary><p>${d}</p></details>`).join('')||'No matches. Try a shorter search.'}
 $('query').oninput=$('family').onchange=filter;filter();
-function ridge(data,h){
-let mu=data.map(avg),sd=data.map((a,j)=>Math.sqrt(avg(a.map(x=>(x-mu[j])**2)))||1),z=data.map((a,j)=>a.map(x=>(x-mu[j])/sd[j])),x=z.map(a=>a.slice(0,-1)),y=z.map(a=>a.slice(1)),mx=x.map(avg),my=y.map(avg);
-let A=x.map((a,i)=>[...x,...y].map((b,j)=>a.reduce((s,v,t)=>s+(v-mx[i])*(b[t]-avg(b)),i===j?2:0)));
-for(let i=0;i<3;i++){let p=A[i][i];A[i]=A[i].map(v=>v/p);for(let j=0;j<3;j++)if(j!==i){let q=A[j][i];A[j]=A[j].map((v,k)=>v-q*A[i][k])}}
-let v=z.map(end);return Array.from({length:h},()=>{v=my.map((a,j)=>v.reduce((s,u,i)=>s+(u-mx[i])*A[i][3+j],a));return v.map((u,j)=>mu[j]+sd[j]*u)})}
-function predict(j,n,h){
-let data=series.map(a=>a.slice(0,n)),a=data[j],x=a.slice(0,-1),y=a.slice(1),b=x.reduce((s,v,i)=>s+(v-avg(x))*(y[i]-avg(y)),0)/(x.reduce((s,v)=>s+(v-avg(x))**2,0)||1),r=end(a),m=a.slice(),smooth=a.reduce((s,v)=>.6*s+.4*v);
-let paths=[Array(h).fill(r),Array(h).fill(avg(a)),Array.from({length:h},()=>{m.push(avg(m.slice(-3)));return end(m)}),Array.from({length:h},()=>r=avg(y)+b*(r-avg(x))),Array(h).fill(smooth),ridge(data,h).map(v=>v[j])];return [paths[0].map((_,i)=>avg(paths.map(p=>p[i]))),...paths]}
 let j=0,rows;
-methods.slice(0,7).forEach(([n],i)=>$('model').add(new Option(n,i)));
-function draw(){
-let a=series[j],h=+$('horizon').value,k=+$('model').value,paths=predict(j,17,h),all=a.concat(paths[k]),fmt=v=>j===2?Math.round(v).toLocaleString('en-US'):v.toFixed(2)+'%',metric=v=>j===2?v.toFixed(0):v.toFixed(2);
+function syncModel(i){
+ $('model').value=$('qmodel').value=String(i);
+ if(!$('forecast').hidden)draw();
+ if(!$('quarterly').hidden)updateQ();
+}
+function draw(){if(!Q)return;
+let a=series[j],h=+$('horizon').value,k=+$('model').value,paths=Q.annual[j].paths.map(path=>path.slice(0,h)),all=a.concat(paths[k]),fmt=v=>j===2?Math.round(v).toLocaleString('en-US'):v.toFixed(2)+'%',metric=v=>j===2?v.toFixed(0):v.toFixed(2);
 [...$('tabs').children].forEach((el,i)=>el.classList.toggle('selected',i===j));
 $('lastLabel').textContent='2025 observed';$('nextLabel').textContent=(2025+h)+' forecast';$('last').textContent=fmt(end(a));$('next').textContent=fmt(end(all));$('note').innerHTML=sources[j][0]+' · '+sources[j][1]+' via <a href="'+fred+sources[j][2]+'">FRED ↗</a>. Annual data through 2025. Independent projections.';
 let W=Math.max(300,$('plot').clientWidth),H=W<520?240:290,L=54,R=W-28,B=H-30,lo=Math.min(...all),hi=Math.max(...all),step=[.25,.5,1,2,3,5,10,500,1000,2000,2500,5000].find(x=>x>=(hi-lo)/5)||10000;
@@ -118,23 +115,34 @@ svg+=`<polyline points="${a.map((_,i)=>pt(i)).join(' ')}" fill="none" stroke="#0
 all.forEach((v,i)=>svg+=`<circle tabindex="0" cx="${X(i)}" cy="${Y(v)}" r="4.3" stroke="white" fill="${i>16?'#d2621c':'#007b73'}"><title>${2009+i} · ${i>16?'Forecast':'Observed'} · ${fmt(v)}</title></circle>`);
 $('plot').innerHTML=svg+'</svg>';$('readout').textContent='';document.querySelectorAll('#plot circle').forEach(c=>c.onfocus=c.onmouseenter=c.onclick=()=>$('readout').textContent=c.textContent);
 $('values').innerHTML='<table><tr><th>Year</th><th>Status</th><th>Value</th></tr>'+all.map((v,i)=>`<tr><td>${2009+i}</td><td>${i>16?'Forecast':'Observed'}</td><td>${fmt(v)}</td></tr>`).join('')+'</table>';
-rows=[['year','indicator','status','value','model','source_id'],...all.map((v,i)=>[2009+i,sources[j][0],i>16?'forecast':'observed',v,i>16?methods[k][0]:'',sources[j][2]])];
-let tests=a.slice(9).map((v,i)=>predict(j,i+9,1).map(p=>p[0]-v));
+rows=[['year','indicator','status','value','model','source_id'],...all.map((v,i)=>[2009+i,sources[j][0],i>16?'forecast':'observed',v,i>16?namesQ[k]:'',sources[j][2]])];
+let tests=a.slice(9).map((v,i)=>Q.annual[j].tests[i].map(p=>p-v));
 $('units').textContent='2018–2025 · Errors in '+(j===2?'rupiah per US dollar':'percentage points')+'. Lower values indicate smaller errors.';
-$('scores').innerHTML=paths.map((p,i)=>{let e=tests.map(t=>t[i]);return [i,Math.sqrt(avg(e.map(v=>v*v))),avg(e.map(Math.abs))]}).sort((a,b)=>a[1]-b[1]).map(([i,r,m])=>`<tr><td><button class="${i===k?'selected':''}" onclick="choose(${i})">${methods[i][0]}</button></td><td>${fmt(paths[i][0])}</td><td>${metric(r)}</td><td>${metric(m)}</td></tr>`).join('')}
-function choose(i){$('model').value=i;draw();$('tabs').scrollIntoView()}
+$('scores').innerHTML=paths.map((p,i)=>{let e=tests.map(t=>t[i]);return [i,Math.sqrt(avg(e.map(v=>v*v))),avg(e.map(Math.abs))]}).sort((a,b)=>a[1]-b[1]).map(([i,r,m])=>`<tr><td><button class="${i===k?'selected':''}" onclick="choose(${i})">${namesQ[i]}</button></td><td>${fmt(paths[i][0])}</td><td>${metric(r)}</td><td>${metric(m)}</td></tr>`).join('')}
+function choose(i){syncModel(i);$('tabs').scrollIntoView()}
 $('csv').onclick=()=>{let el=document.createElement('a');el.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));el.download='Indonesia-'+sources[j][2]+'-'+$('model').value+'.csv';el.click();setTimeout(()=>URL.revokeObjectURL(el.href),1000)};
 [...$('tabs').children].slice(0,3).forEach((el,i)=>el.onclick=()=>{j=i;draw()});
-$('model').onchange=$('horizon').onchange=draw;
-const namesQ=['Ensemble','Dynamic factor','U-MIDAS','Bayesian VAR','Random forest','Persistence'],qq=x=>x.toFixed(2)+'%',qs=x=>(x>0?'+':'')+x.toFixed(3);
+$('model').onchange=$('qmodel').onchange=e=>syncModel(e.target.value);$('horizon').onchange=draw;
+let namesQ=[];const qq=x=>x.toFixed(2)+'%',qs=x=>(x>0?'+':'')+x.toFixed(3);
 const tableQ=(heads,rows)=>'<table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 function saveQ(file,rows){
  const link=document.createElement('a');link.download=file+'.csv';link.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 }
 let Q;
+function selectedPath(){
+ const k=+$('qmodel').value;
+ return Q.forecasts.map(p=>({...p,point:p.values[k],low:p.values[k]-p.radii[k],high:p.values[k]+p.radii[k]}))
+}
+function updateQ(){
+ const fs=selectedPath(),f=fs[0],last=Q.observed.at(-1),k=+$('qmodel').value;
+ $('qname').textContent=namesQ[k];
+ $('qtop').innerHTML=`<div><div class=tag>${last.period} observed</div><strong>${qq(last.value)}</strong></div><div class=pred><div class="tag pred">${f.period} nowcast</div><strong>${qq(f.point)}</strong></div><div><div class=tag>80% error range</div><strong style="font-size:23px">${qq(f.low)} – ${qq(f.high)}</strong></div>`;
+ $('qpath').innerHTML=tableQ(['Quarter','Estimate','Lower','Upper'],fs.map(p=>[p.period,qq(p.point),qq(p.low),qq(p.high)]));
+ $('qselect').onchange();chartQ();
+}
 function chartQ(){
  if(!Q||$('quarterly').hidden)return;
- const obs=Q.observed.slice(-16),fs=Q.forecasts,points=obs.concat(fs.map(f=>({period:f.period,value:f.values[0]}))),lo=Math.floor(Math.min(...points.map(p=>p.value),...fs.map(f=>f.low))),hi=Math.ceil(Math.max(...points.map(p=>p.value),...fs.map(f=>f.high))),w=Math.max(280,$('qchart').clientWidth),X=i=>36+(w-68)*i/20,Y=v=>215-185*(v-lo)/(hi-lo),pt=(p,i)=>X(i)+','+Y(p.value),path=points.map(pt);
+ const obs=Q.observed.slice(-16),fs=selectedPath(),points=obs.concat(fs.map(f=>({period:f.period,value:f.point}))),lo=Math.floor(Math.min(...points.map(p=>p.value),...fs.map(f=>f.low))),hi=Math.ceil(Math.max(...points.map(p=>p.value),...fs.map(f=>f.high))),w=Math.max(280,$('qchart').clientWidth),X=i=>36+(w-68)*i/20,Y=v=>215-185*(v-lo)/(hi-lo),pt=(p,i)=>X(i)+','+Y(p.value),path=points.map(pt);
  let svg=`<svg viewBox="0 0 ${w} 252" width="100%" role="img" aria-label="Sixteen quarters of GDP growth followed by five estimates" font-size="11" fill="#466174">`;
  for(let v=lo;v<=hi;v+=Math.ceil((hi-lo)/6))svg+=`<text x="3" y="${Y(v)+4}">${v}%</text><path d="M32 ${Y(v)}H${w-15}" stroke="#dae6e8"/>`;
  let area=[path[15],...fs.map((p,i)=>X(16+i)+','+Y(p.high)),...fs.map((p,i)=>X(16+i)+','+Y(p.low)).reverse()];
@@ -147,30 +155,35 @@ function renderQ(d,url,fallback){
  Q=d;$('qbody').hidden=false;$('qraw').href=url;
  const f=d.forecasts[0],last=d.observed.at(-1),lab=['Leading index','Goods imports','IDR / USD','Brent crude','Palm oil','Australian coal'],ids=['IDNLOLITOAASTSAM','XTIMVA01IDM667S','CCUSMA02IDM618N','POILBREUSDM','PPOILUSDM','PCOALAUUSDM'];
  $('qstatus').textContent=(fallback?'Saved Pages snapshot · ':'Snapshot · ')+d.asof+' · '+d.observed.length+' GDP growth observations'+(d.failed.length?' · Cached series after fetch errors: '+d.failed.join(', '):'')+(Date.now()-Date.parse(d.asof)>3*86400000?' · Check for delayed updates':'');
- $('qtop').innerHTML=`<div><div class=tag>${last.period} observed</div><strong>${qq(last.value)}</strong></div><div class=pred><div class="tag pred">${f.period} nowcast</div><strong>${qq(f.values[0])}</strong></div><div><div class=tag>80% error range</div><strong style="font-size:23px">${qq(f.low)} – ${qq(f.high)}</strong></div>`;
- chartQ();
- $('qpath').innerHTML=tableQ(['Quarter','Estimate','Lower','Upper'],d.forecasts.map(p=>[p.period,qq(p.values[0]),qq(p.low),qq(p.high)]));
+ namesQ=d.models;
+ for(const id of ['model','qmodel']){
+   const select=$(id);
+   if(!select.options.length)namesQ.forEach((name,i)=>select.add(new Option(name,i)))
+ }
+ $('abody').hidden=false;
+ $('astatus').textContent='Annual observations through 2025 · Monthly indicators checked '+d.asof+' · 2026 estimates can include current-year readings. See Methods for details.';
+ if(!$('forecast').hidden)draw();
  $('qselect').innerHTML=d.forecasts.map(p=>'<option>'+p.period+'</option>').join('');
  $('qselect').onchange=()=>{
- let i=$('qselect').selectedIndex,p=d.forecasts[i],first=d.tests[i][0];
+ let m=+$('qmodel').value,i=$('qselect').selectedIndex,p=d.forecasts[i],first=d.tests[i][0];
  $('qtest').textContent=p.n+' simulated forecasts from '+first+' through '+last.period+'. Errors in percentage points.';
- $('qranks').innerHTML=tableQ(['Model','Growth','RMSE','MAE'],namesQ.map((n,k)=>[n,qq(p.values[k]),p.rmse[k].toFixed(2),p.mae[k].toFixed(2)]).sort((a,b)=>a[2]-b[2]));
- $('qvs').textContent='Ensemble RMSE was '+Math.abs(100*(p.rmse[0]/p.rmse[5]-1)).toFixed(1)+'% '+(p.rmse[0]<p.rmse[5]?'lower':'higher')+' than persistence over this sample.'
- };$('qselect').onchange();
+ $('qranks').innerHTML=tableQ(['Model','Growth','RMSE','MAE'],namesQ.map((n,k)=>[`<button class="${k===m?'selected':''}" onclick="syncModel(${k})">${n}</button>`,qq(p.values[k]),p.rmse[k].toFixed(2),p.mae[k].toFixed(2)]).sort((a,b)=>a[2]-b[2]));
+ $('qvs').textContent=m===5?'Random walk is the persistence benchmark.':namesQ[m]+' RMSE was '+Math.abs(100*(p.rmse[m]/p.rmse[5]-1)).toFixed(1)+'% '+(p.rmse[m]<p.rmse[5]?'lower':'higher')+' than persistence over this sample.'
+ };updateQ();
  $('qimpact').textContent='With no new monthly readings the estimate was '+qq(d.base)+'. Available readings shifted it by '+qs(f.values[0]-d.base)+' percentage points.';
  $('qinput').innerHTML=tableQ(['Monthly series','Through','Months used','Effect (pp)'],lab.map((l,i)=>['<a href="https://fred.stlouisfed.org/data/'+ids[i]+'">'+l+' ↗</a> · '+(i<3?'OECD':'IMF'),d.through[i],Math.max(0,d.months[i])+'/3',qs(d.contributions[i])]));
  $('qlog').innerHTML=tableQ(['As of','Target','Growth','Revision (pp)'],d.history.map(([a,b,c],i)=>[a,b,qq(c),i&&d.history[i-1][1]===b?qs(c-d.history[i-1][2]):'—']).reverse());
- $('qdownload').onclick=()=>saveQ('gdp-'+d.asof,[['Quarter',...namesQ,'Lower80','Upper80'],...d.forecasts.map(p=>[p.period,...p.values,p.low,p.high])]);
+ $('qdownload').onclick=()=>saveQ('gdp-'+d.asof,[['Quarter','Model','Growth','Lower80','Upper80'],...d.forecasts.flatMap(p=>namesQ.map((name,i)=>[p.period,name,p.values[i],p.values[i]-p.radii[i],p.values[i]+p.radii[i]]))]);
  $('qerrors').onclick=()=>saveQ('backtest-'+d.asof,[['Quarter','Observed',...namesQ],...d.tests]);
 }
 async function loadQ(){
  const local='./nowcast/quarter.json',remote='https://raw.githubusercontent.com/hengkykurniawan/hengkykurniawan.github.io/main/macro-forecast/nowcast/quarter.json';
  async function read(url){let r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(9000)});if(!r.ok)throw Error();return r.json()}
  let ok=false;
- await Promise.allSettled([local,remote].map(async url=>{let d=await read(url);if(!ok||d.asof>Q.asof||d.asof===Q.asof&&url===remote){renderQ(d,url,url===local);ok=true}}));
- if(!ok)$('qstatus').textContent='Quarterly data could not load. Reload the page or open the GitHub source.'
+ await Promise.allSettled([local,remote].map(async url=>{let d=await read(url);if(!d.annual||d.models?.length!==12)return;if(!ok||d.asof>Q.asof||d.asof===Q.asof&&url===remote){renderQ(d,url,url===local);ok=true}}));
+ if(!ok)$('astatus').textContent=$('qstatus').textContent='Quarterly data could not load. Reload the page or open the GitHub source.'
 }
 
-function route(){let id=['forecast','methods','sources'].includes(location.hash.slice(1))?location.hash.slice(1):'quarterly';document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+id));if(id==='forecast')draw();if(id==='quarterly')Q?chartQ():loadQ();scrollTo(0,0)}
+function route(){let id=['forecast','methods','sources'].includes(location.hash.slice(1))?location.hash.slice(1):'quarterly';document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+id));if(!Q&&(id==='quarterly'||id==='forecast'))loadQ();else if(id==='forecast')draw();else if(id==='quarterly')updateQ();scrollTo(0,0)}
 window.onhashchange=route;window.onresize=()=>{if(!$('forecast').hidden)draw();chartQ()};route()
 </script></html>
